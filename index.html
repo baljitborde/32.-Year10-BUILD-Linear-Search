@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Search – Build Task – Year 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* ── reset ── */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f5f5f5;font-family:'Lato',sans-serif;font-size:14pt;color:#333;line-height:1.65;}
+
+/* ── page wrapper ── */
+.page{max-width:900px;margin:0 auto;padding:0 0 60px;}
+
+/* ── banner ── */
+.banner{background:#007BA6;padding:32px 40px 28px;}
+.banner-title{font-size:24pt;font-weight:700;color:#fff;margin:0 0 6px;}
+.banner-sub{font-size:14pt;color:rgba(255,255,255,.88);}
+.banner-pills{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;}
+.pill{background:rgba(255,255,255,.2);color:#fff;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;}
+
+/* ── progress bar ── */
+.progress-wrap{background:#ffffff;border-bottom:1px solid #d0d0d0;padding:16px 40px;}
+.progress-label{font-size:11pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.progress-track{background:#e3f2fd;border-radius:20px;height:10px;overflow:hidden;}
+.progress-fill{background:#007BA6;height:10px;border-radius:20px;width:0%;transition:width .5s ease;}
+.progress-text{font-size:11pt;color:#555;margin-top:6px;}
+
+/* ── inner padding ── */
+.inner{padding:40px 40px 0;}
+
+/* ── section header ── */
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;}
+.sec-num{min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sec-title{font-size:18pt;font-weight:700;color:#007BA6;}
+.sec-badge{margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;}
+
+/* ── section wrapper ── */
+.section{margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;}
+
+/* ── white card ── */
+.card{background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;}
+
+/* ── blue callout ── */
+.callout{border-left:4px solid #007BA6;background:#e3f2fd;padding:14px 18px;border-radius:0 6px 6px 0;margin:14px 0;}
+.callout-label{font-size:11pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+
+/* ── question card ── */
+.qcard{background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;}
+.qlabel{font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#00796B;margin-bottom:10px;}
+.qtext{font-size:14pt;font-weight:700;color:#333;margin-bottom:14px;line-height:1.5;}
+.qsub{font-size:13pt;color:#555;margin-bottom:12px;}
+
+/* ── code block ── */
+.code-block{background:#1e1e2e;border-radius:6px;padding:16px 20px;overflow-x:auto;margin:12px 0;}
+.code-block code{font-family:'Courier New',Courier,monospace;font-size:12pt;line-height:2;color:#cdd6f4;white-space:pre;display:block;}
+
+/* ── MCQ (pure-CSS radio engine per question) ── */
+input[type="radio"]{position:absolute;opacity:0;width:0;height:0;pointer-events:none;}
+label.opt{display:block;font-family:'Lato',sans-serif;font-size:14pt;padding:11px 18px;border:2px solid #d0d0d0;border-radius:6px;background:#fff;color:#333;cursor:pointer;margin-bottom:10px;line-height:1.4;user-select:none;-webkit-user-select:none;}
+label.opt:hover{background:#e3f2fd;border-color:#007BA6;}
+
+/* ── word chips ── */
+label.word-chip{display:inline-block;font-family:'Courier New',Courier,monospace;font-size:13pt;font-weight:700;padding:8px 18px;border:2px solid #d0d0d0;border-radius:6px;background:#fff;color:#333;cursor:pointer;margin:4px 6px 4px 0;user-select:none;-webkit-user-select:none;}
+label.word-chip:hover{background:#e3f2fd;border-color:#007BA6;}
+
+/* ── feedback ── */
+.fb{display:none;font-family:'Lato',sans-serif;font-size:14pt;line-height:1.65;padding:14px 18px;border-radius:6px;margin-top:14px;}
+.fb-ok{background:#e8f5e9;color:#1b5e20;border:1px solid #81c784;}
+.fb-bad{background:#ffebee;color:#7f0000;border:1px solid #ef9a9a;}
+.reveal-correct{display:none;}
+
+/* ── drag-and-drop ── */
+.drag-bank{display:flex;flex-wrap:wrap;gap:8px;padding:14px;background:#f0f8ff;border:2px dashed #b3d4e8;border-radius:6px;min-height:52px;margin-bottom:12px;}
+.drag-chip{font-family:'Courier New',Courier,monospace;font-size:12pt;font-weight:700;padding:7px 16px;border:2px solid #007BA6;border-radius:6px;background:#e3f2fd;color:#007BA6;cursor:grab;user-select:none;-webkit-user-select:none;white-space:nowrap;}
+.drag-chip:active{cursor:grabbing;opacity:.7;}
+.drop-zone{display:inline-flex;align-items:center;justify-content:center;min-width:100px;padding:4px 8px;border-bottom:3px solid #007BA6;background:#fafafa;font-family:'Courier New',Courier,monospace;font-size:12pt;color:#C62828;font-weight:700;vertical-align:middle;text-align:center;min-height:30px;}
+.drop-zone.drag-over{background:#e3f2fd;border-bottom-color:#C62828;}
+.drop-zone.correct{background:#e8f5e9;border-bottom-color:#388e3c;color:#1b5e20;}
+.drop-zone.wrong{background:#ffebee;border-bottom-color:#C62828;color:#7f0000;}
+
+/* ── trace table ── */
+.trace-table{width:100%;border-collapse:collapse;font-family:'Lato',sans-serif;font-size:13pt;margin:10px 0;}
+.trace-table th{background:#007BA6;color:#fff;padding:9px 14px;text-align:center;border:1px solid #007BA6;font-weight:700;}
+.trace-table td{padding:8px 14px;border:1px solid #d0d0d0;text-align:center;}
+.trace-table tr:nth-child(even) td{background:#f9f9f9;}
+.trace-input{font-family:'Courier New',Courier,monospace;font-size:12pt;width:100%;padding:5px 8px;border:2px solid #d0d0d0;border-radius:4px;background:#fff;color:#333;text-align:center;}
+.trace-input:focus{outline:none;border-color:#007BA6;}
+.trace-input.correct{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+.trace-input.wrong{background:#ffebee;border-color:#C62828;color:#7f0000;}
+
+/* ── textarea for written answers ── */
+.written-box{width:100%;min-height:90px;font-family:'Lato',sans-serif;font-size:13pt;padding:10px 14px;border:2px solid #d0d0d0;border-radius:6px;resize:vertical;color:#333;background:#fff;margin-top:6px;}
+.written-box:focus{outline:none;border-color:#007BA6;}
+.written-box.submitted{background:#f9f9f9;border-color:#b0b0b0;color:#555;}
+
+/* ── submit button ── */
+.submit-btn{display:inline-block;font-family:'Lato',sans-serif;font-size:13pt;font-weight:700;padding:10px 28px;border:2px solid #007BA6;border-radius:6px;background:#007BA6;color:#fff;cursor:pointer;margin-top:14px;}
+.submit-btn:hover{background:#005f80;}
+.submit-btn:disabled{background:#9e9e9e;border-color:#9e9e9e;cursor:default;}
+
+/* ── section submit (submit all in section) ── */
+.section-submit{display:inline-block;font-family:'Lato',sans-serif;font-size:13pt;font-weight:700;padding:11px 32px;border:2px solid #007BA6;border-radius:6px;background:#007BA6;color:#fff;cursor:pointer;margin-top:20px;}
+.section-submit:hover{background:#005f80;}
+.section-submit:disabled{background:#9e9e9e;border-color:#9e9e9e;cursor:not-allowed;}
+.section-result{display:none;font-family:'Lato',sans-serif;font-size:14pt;line-height:1.65;padding:14px 18px;border-radius:6px;margin-top:14px;}
+
+/* ── score summary ── */
+.score-box{background:#fff;border:2px solid #007BA6;border-radius:6px;padding:18px 22px;margin:20px 0;}
+.score-num{font-size:32pt;font-weight:700;color:#007BA6;}
+
+/* ── summary strip ── */
+.summary-strip{border-left:4px solid #00796B;background:#e8f5e9;padding:12px 18px;border-radius:0 6px 6px 0;margin-top:20px;}
+
+/* ════════════════ MCQ CSS ENGINES ════════════════ */
+
+/* Q1 correct=c */
+#q1_a:checked~.qbox1 label.opt,#q1_b:checked~.qbox1 label.opt,#q1_c:checked~.qbox1 label.opt,#q1_d:checked~.qbox1 label.opt{pointer-events:none;cursor:default;}
+#q1_c:checked~.qbox1 label[for="q1_c"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q1_c:checked~.qbox1 .fb1-ok{display:block;}
+#q1_a:checked~.qbox1 label[for="q1_a"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q1_a:checked~.qbox1 label[for="q1_c"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q1_a:checked~.qbox1 .fb1-bad{display:block;}
+#q1_b:checked~.qbox1 label[for="q1_b"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q1_b:checked~.qbox1 label[for="q1_c"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q1_b:checked~.qbox1 .fb1-bad2{display:block;}
+#q1_d:checked~.qbox1 label[for="q1_d"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q1_d:checked~.qbox1 label[for="q1_c"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q1_d:checked~.qbox1 .fb1-bad3{display:block;}
+
+/* Q2 FITG correct=b */
+#q2_a:checked~.qbox2 label.word-chip,#q2_b:checked~.qbox2 label.word-chip,#q2_c:checked~.qbox2 label.word-chip,#q2_d:checked~.qbox2 label.word-chip{pointer-events:none;cursor:default;}
+#q2_b:checked~.qbox2 label[for="q2_b"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;}
+#q2_b:checked~.qbox2 .fb2-ok{display:block;}
+#q2_b:checked~.qbox2 .reveal-correct{display:block;}
+#q2_a:checked~.qbox2 label[for="q2_a"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q2_a:checked~.qbox2 label[for="q2_b"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;}
+#q2_a:checked~.qbox2 .fb2-bad{display:block;}
+#q2_c:checked~.qbox2 label[for="q2_c"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q2_c:checked~.qbox2 label[for="q2_b"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;}
+#q2_c:checked~.qbox2 .fb2-bad2{display:block;}
+#q2_d:checked~.qbox2 label[for="q2_d"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q2_d:checked~.qbox2 label[for="q2_b"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;}
+#q2_d:checked~.qbox2 .fb2-bad3{display:block;}
+
+/* Q5 correct=b */
+#q5_a:checked~.qbox5 label.opt,#q5_b:checked~.qbox5 label.opt,#q5_c:checked~.qbox5 label.opt,#q5_d:checked~.qbox5 label.opt{pointer-events:none;cursor:default;}
+#q5_b:checked~.qbox5 label[for="q5_b"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q5_b:checked~.qbox5 .fb5-ok{display:block;}
+#q5_a:checked~.qbox5 label[for="q5_a"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q5_a:checked~.qbox5 label[for="q5_b"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q5_a:checked~.qbox5 .fb5-bad{display:block;}
+#q5_c:checked~.qbox5 label[for="q5_c"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q5_c:checked~.qbox5 label[for="q5_b"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q5_c:checked~.qbox5 .fb5-bad2{display:block;}
+#q5_d:checked~.qbox5 label[for="q5_d"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q5_d:checked~.qbox5 label[for="q5_b"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q5_d:checked~.qbox5 .fb5-bad3{display:block;}
+
+/* Q6 FITG correct=d */
+#q6_a:checked~.qbox6 label.word-chip,#q6_b:checked~.qbox6 label.word-chip,#q6_c:checked~.qbox6 label.word-chip,#q6_d:checked~.qbox6 label.word-chip{pointer-events:none;cursor:default;}
+#q6_d:checked~.qbox6 label[for="q6_d"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;}
+#q6_d:checked~.qbox6 .fb6-ok{display:block;}
+#q6_d:checked~.qbox6 .reveal-correct{display:block;}
+#q6_a:checked~.qbox6 label[for="q6_a"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q6_a:checked~.qbox6 label[for="q6_d"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;}
+#q6_a:checked~.qbox6 .fb6-bad{display:block;}
+#q6_b:checked~.qbox6 label[for="q6_b"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q6_b:checked~.qbox6 label[for="q6_d"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;}
+#q6_b:checked~.qbox6 .fb6-bad2{display:block;}
+#q6_c:checked~.qbox6 label[for="q6_c"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q6_c:checked~.qbox6 label[for="q6_d"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;}
+#q6_c:checked~.qbox6 .fb6-bad3{display:block;}
+
+/* Q9 correct=a */
+#q9_a:checked~.qbox9 label.opt,#q9_b:checked~.qbox9 label.opt,#q9_c:checked~.qbox9 label.opt,#q9_d:checked~.qbox9 label.opt{pointer-events:none;cursor:default;}
+#q9_a:checked~.qbox9 label[for="q9_a"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q9_a:checked~.qbox9 .fb9-ok{display:block;}
+#q9_b:checked~.qbox9 label[for="q9_b"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q9_b:checked~.qbox9 label[for="q9_a"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q9_b:checked~.qbox9 .fb9-bad{display:block;}
+#q9_c:checked~.qbox9 label[for="q9_c"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q9_c:checked~.qbox9 label[for="q9_a"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q9_c:checked~.qbox9 .fb9-bad2{display:block;}
+#q9_d:checked~.qbox9 label[for="q9_d"]{background:#ffebee;border-color:#C62828;color:#7f0000;}
+#q9_d:checked~.qbox9 label[for="q9_a"]{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;font-weight:700;}
+#q9_d:checked~.qbox9 .fb9-bad3{display:block;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ═══ BANNER ═══ -->
+<div class="banner">
+  <div class="banner-title">Linear Search &mdash; Build Task</div>
+  <div class="banner-sub">Year 10 Computer Science &nbsp;|&nbsp; Edexcel iGCSE 4CP0</div>
+  <div class="banner-pills">
+    <span class="pill">&#9679; 30 minutes</span>
+    <span class="pill">&#9679; 4 sections</span>
+    <span class="pill">&#9679; 10 questions</span>
+    <span class="pill">&#9679; Instant feedback</span>
+  </div>
+</div>
+
+<!-- ═══ PROGRESS ═══ -->
+<div class="progress-wrap">
+  <div class="progress-label">Your progress</div>
+  <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+  <div class="progress-text" id="prog-text">0 of 10 questions submitted</div>
+</div>
+
+<div class="inner">
+
+<!-- ══════════════════════════════════════════════════════
+     SECTION 1 — TRACE & IDENTIFY (~8 min)
+══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-num">1</div>
+    <div class="sec-title">Trace &amp; Identify</div>
+    <div class="sec-badge">&#9679; ~8 minutes</div>
+  </div>
+
+  <!-- Q1 MCQ — reading a trace, what is returned -->
+  <div class="qcard" id="qcard1">
+    <div class="qlabel">&#10003; Question 1 of 10 &nbsp;&middot;&nbsp; Multiple choice</div>
+    <div class="qtext">A linear search runs on the list <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">[11, 4, 7, 19, 2, 15]</code> looking for the value <strong>19</strong>. The algorithm checks positions in order. Which row of this partial trace is <strong>incorrect</strong>?</div>
+
+    <div style="overflow-x:auto;margin:12px 0 16px;">
+      <table class="trace-table">
+        <thead><tr><th>Row</th><th>Position (i)</th><th>Value at list[i]</th><th>Match target (19)?</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:700;">A</td><td style="font-family:'Courier New',monospace;">0</td><td style="font-family:'Courier New',monospace;">11</td><td>False</td></tr>
+          <tr><td style="font-weight:700;">B</td><td style="font-family:'Courier New',monospace;">1</td><td style="font-family:'Courier New',monospace;">7</td><td>False</td></tr>
+          <tr><td style="font-weight:700;">C</td><td style="font-family:'Courier New',monospace;">2</td><td style="font-family:'Courier New',monospace;">7</td><td>False</td></tr>
+          <tr><td style="font-weight:700;">D</td><td style="font-family:'Courier New',monospace;">3</td><td style="font-family:'Courier New',monospace;">19</td><td>True</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <input type="radio" id="q1_a" name="q1"><input type="radio" id="q1_b" name="q1"><input type="radio" id="q1_c" name="q1"><input type="radio" id="q1_d" name="q1">
+    <div class="qbox1">
+      <label for="q1_a" class="opt"><strong>Row A</strong> &mdash; position 0 holds value 11, so this row is wrong</label>
+      <label for="q1_b" class="opt"><strong>Row B</strong> &mdash; position 1 holds value 4, not 7, so this row is wrong</label>
+      <label for="q1_c" class="opt"><strong>Row C</strong> &mdash; position 2 holds value 7, so this row is correct</label>
+      <label for="q1_d" class="opt"><strong>Row D</strong> &mdash; 19 is not at position 3 so the match should be False</label>
+      <div class="fb fb-ok fb1-ok">&#10003; <strong>Correct!</strong> Row B is wrong. The list is <code style="font-family:'Courier New',monospace;">[11, 4, 7, 19, 2, 15]</code> so position&nbsp;1 holds the value <strong>4</strong>, not 7. Row A (pos 0 = 11), Row C (pos 2 = 7) and Row D (pos 3 = 19, True) are all correct.</div>
+      <div class="fb fb-bad fb1-bad">&#10007; Row A is correct &mdash; the list starts with 11, so position 0 does hold value 11. Look more carefully at which value is stored at each index. Check position 1 against the list <code style="font-family:'Courier New',monospace;">[11, 4, 7, 19, 2, 15]</code>.</div>
+      <div class="fb fb-bad fb1-bad2">&#10007; Row C is actually correct &mdash; position 2 of <code style="font-family:'Courier New',monospace;">[11, 4, 7, 19, 2, 15]</code> does hold the value 7. The error is in a different row. Compare each row&rsquo;s &lsquo;Value at list[i]&rsquo; against the actual list.</div>
+      <div class="fb fb-bad fb1-bad3">&#10007; Row D is correct &mdash; position 3 of <code style="font-family:'Courier New',monospace;">[11, 4, 7, 19, 2, 15]</code> holds 19, and 19 does equal the target, so the match is True. Check Row B instead.</div>
+    </div>
+  </div>
+
+  <!-- Q2 FITG — how many comparisons for a specific search -->
+  <div class="qcard" id="qcard2">
+    <div class="qlabel">&#9998; Question 2 of 10 &nbsp;&middot;&nbsp; Fill in the gap</div>
+    <div class="qtext">A linear search runs on the list <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">[5, 13, 8, 21, 3, 17, 9]</code> looking for the value <strong>3</strong>. How many comparisons does the algorithm make <strong>in total</strong> before it finds the target and stops?</div>
+    <div class="qsub">Choose the correct number of comparisons:</div>
+    <input type="radio" id="q2_a" name="q2"><input type="radio" id="q2_b" name="q2"><input type="radio" id="q2_c" name="q2"><input type="radio" id="q2_d" name="q2">
+    <div class="qbox2">
+      <label for="q2_a" class="word-chip">3</label>
+      <label for="q2_b" class="word-chip">5</label>
+      <label for="q2_c" class="word-chip">7</label>
+      <label for="q2_d" class="word-chip">4</label>
+      <div class="fb fb-ok fb2-ok">
+        &#10003; <strong>Correct!</strong> The value 3 is at position 4 (index 4). The algorithm checks positions 0 (value 5), 1 (value 13), 2 (value 8), 3 (value 21), then 4 (value 3 &mdash; match!). That is <strong>5 comparisons</strong>.
+        <div class="reveal-correct" style="overflow-x:auto;margin-top:10px;">
+          <table class="trace-table">
+            <thead><tr><th>Comparison</th><th>Position</th><th>Value</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td style="font-family:'Courier New',monospace;">0</td><td style="font-family:'Courier New',monospace;">5</td><td>5 &ne; 3 &mdash; continue</td></tr>
+              <tr><td>2</td><td style="font-family:'Courier New',monospace;">1</td><td style="font-family:'Courier New',monospace;">13</td><td>13 &ne; 3 &mdash; continue</td></tr>
+              <tr><td>3</td><td style="font-family:'Courier New',monospace;">2</td><td style="font-family:'Courier New',monospace;">8</td><td>8 &ne; 3 &mdash; continue</td></tr>
+              <tr><td>4</td><td style="font-family:'Courier New',monospace;">3</td><td style="font-family:'Courier New',monospace;">21</td><td>21 &ne; 3 &mdash; continue</td></tr>
+              <tr style="background:#e8f5e9;"><td><strong>5</strong></td><td style="font-family:'Courier New',monospace;font-weight:700;color:#1b5e20;">4</td><td style="font-family:'Courier New',monospace;font-weight:700;color:#1b5e20;">3</td><td style="font-weight:700;color:#1b5e20;">3 = 3 &#10003; RETURN 4</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="fb fb-bad fb2-bad">&#10007; 3 comparisons would only reach position 2 (value 8). The target 3 is at position 4 &mdash; you need to work through positions 0, 1, 2, 3 and 4, making <strong>5 comparisons</strong> in total.</div>
+      <div class="fb fb-bad fb2-bad2">&#10007; 7 comparisons would mean checking every item in the 7-element list &mdash; that only happens when the target is <em>not found</em>. Here 3 is at position 4, so the search stops after <strong>5 comparisons</strong>.</div>
+      <div class="fb fb-bad fb2-bad3">&#10007; 4 comparisons would stop at position 3 (value 21), which is not the target. One more check is needed at position 4 where 3 is found. The total is <strong>5 comparisons</strong>.</div>
+    </div>
+  </div>
+
+  <!-- Q3 — complete the trace table (JavaScript checked) -->
+  <div class="qcard" id="qcard3">
+    <div class="qlabel">&#128203; Question 3 of 10 &nbsp;&middot;&nbsp; Complete the trace table</div>
+    <div class="qtext">A linear search runs on the list <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">[20, 6, 14, 9, 30, 2]</code> looking for <strong>9</strong>. Fill in every empty cell in the trace table below, then click Submit.</div>
+    <div class="qsub">Type your answers into the white boxes (use <strong>True</strong> or <strong>False</strong> for the Match column, and the return value or &ldquo;continue&rdquo; for the Action column).</div>
+    <div style="overflow-x:auto;margin:12px 0;">
+      <table class="trace-table" id="trace3">
+        <thead><tr><th>i</th><th>list[i]</th><th>== 9?</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:'Courier New',monospace;">0</td><td style="font-family:'Courier New',monospace;">20</td><td><input class="trace-input" id="t3_0m" placeholder="?"></td><td><input class="trace-input" id="t3_0a" placeholder="?"></td></tr>
+          <tr><td style="font-family:'Courier New',monospace;">1</td><td style="font-family:'Courier New',monospace;">6</td><td><input class="trace-input" id="t3_1m" placeholder="?"></td><td><input class="trace-input" id="t3_1a" placeholder="?"></td></tr>
+          <tr><td style="font-family:'Courier New',monospace;">2</td><td style="font-family:'Courier New',monospace;">14</td><td><input class="trace-input" id="t3_2m" placeholder="?"></td><td><input class="trace-input" id="t3_2a" placeholder="?"></td></tr>
+          <tr><td style="font-family:'Courier New',monospace;">3</td><td style="font-family:'Courier New',monospace;">9</td><td><input class="trace-input" id="t3_3m" placeholder="?"></td><td><input class="trace-input" id="t3_3a" placeholder="?"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="submit-btn" id="btn3" onclick="checkTrace3()">&#10003; Submit trace</button>
+    <div class="fb" id="trace3-res"></div>
+  </div>
+</div><!-- /section 1 -->
+
+
+<!-- ══════════════════════════════════════════════════════
+     SECTION 2 — CODE READING (~8 min)
+══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-num">2</div>
+    <div class="sec-title">Code Reading</div>
+    <div class="sec-badge">&#9679; ~8 minutes</div>
+  </div>
+
+  <!-- Q4 — drag-and-drop: put the lines in order -->
+  <div class="qcard" id="qcard4">
+    <div class="qlabel">&#9707; Question 4 of 10 &nbsp;&middot;&nbsp; Drag &amp; drop &mdash; fix the order</div>
+    <div class="qtext">The four lines of this linear search function have been <strong>scrambled</strong>. Drag them into the correct order to produce a working function. The <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 5px;border-radius:3px;">def</code> line is fixed in place.</div>
+    <div class="qsub">Drag from the bank into gaps 1&ndash;3 in the code skeleton below.</div>
+
+    <div class="drag-bank" id="bank4">
+      <div class="drag-chip" draggable="true" id="d4_ret_i">return i</div>
+      <div class="drag-chip" draggable="true" id="d4_ret_neg">return -1</div>
+      <div class="drag-chip" draggable="true" id="d4_for">for i in range(len(data)):</div>
+      <div class="drag-chip" draggable="true" id="d4_if">if data[i] == target:</div>
+    </div>
+
+    <div class="code-block">
+      <code><span style="color:#cba6f7;">def</span> <span style="color:#89b4fa;">linear_search</span><span style="color:#cdd6f4;">(data, target):</span>
+    <span id="dz4_1" class="drop-zone" style="min-width:280px;" title="line 2">_________________________</span>
+        <span id="dz4_2" class="drop-zone" style="min-width:220px;" title="line 3">____________________</span>
+            <span id="dz4_3" class="drop-zone" style="min-width:90px;" title="line 4">________</span>
+    <span style="color:#cba6f7;">return</span> <span style="color:#b5cea8;">-1</span></code>
+    </div>
+    <button class="submit-btn" id="btn4" onclick="checkDrag4()">&#10003; Submit order</button>
+    <div class="fb" id="drag4-res"></div>
+  </div>
+
+  <!-- Q5 MCQ — what does a particular line of code do -->
+  <div class="qcard" id="qcard5">
+    <div class="qlabel">&#10003; Question 5 of 10 &nbsp;&middot;&nbsp; Multiple choice</div>
+    <div class="qtext">Look at the Python function below. What will <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">linear_search(names, "Eve")</code> return?</div>
+    <div class="code-block">
+      <code><span style="color:#cba6f7;">def</span> <span style="color:#89b4fa;">linear_search</span><span style="color:#cdd6f4;">(data, target):</span>
+    <span style="color:#cba6f7;">for</span> <span style="color:#fab387;">i</span> <span style="color:#cba6f7;">in</span> <span style="color:#89b4fa;">range</span><span style="color:#cdd6f4;">(</span><span style="color:#89b4fa;">len</span><span style="color:#cdd6f4;">(data)):</span>
+        <span style="color:#cba6f7;">if</span> <span style="color:#cdd6f4;">data[i] == target:</span>
+            <span style="color:#cba6f7;">return</span> <span style="color:#fab387;">i</span>
+    <span style="color:#cba6f7;">return</span> <span style="color:#b5cea8;">-1</span>
+
+<span style="color:#cdd6f4;">names = [</span><span style="color:#ce9178;">"Alice"</span><span style="color:#cdd6f4;">, </span><span style="color:#ce9178;">"Bob"</span><span style="color:#cdd6f4;">, </span><span style="color:#ce9178;">"Cara"</span><span style="color:#cdd6f4;">, </span><span style="color:#ce9178;">"Dan"</span><span style="color:#cdd6f4;">]</span>
+<span style="color:#cdd6f4;">result = linear_search(names, </span><span style="color:#ce9178;">"Eve"</span><span style="color:#cdd6f4;">)</span></code>
+    </div>
+    <input type="radio" id="q5_a" name="q5"><input type="radio" id="q5_b" name="q5"><input type="radio" id="q5_c" name="q5"><input type="radio" id="q5_d" name="q5">
+    <div class="qbox5">
+      <label for="q5_a" class="opt"><code style="font-family:'Courier New',monospace;">4</code> &mdash; because &ldquo;Eve&rdquo; would be at position 4 if it were in the list</label>
+      <label for="q5_b" class="opt"><code style="font-family:'Courier New',monospace;">-1</code> &mdash; because &ldquo;Eve&rdquo; is not in the list so the loop ends without finding a match</label>
+      <label for="q5_c" class="opt"><code style="font-family:'Courier New',monospace;">None</code> &mdash; because the function has no return value when the target is missing</label>
+      <label for="q5_d" class="opt"><code style="font-family:'Courier New',monospace;">False</code> &mdash; because the comparison <code style="font-family:'Courier New',monospace;">data[i] == target</code> evaluates to False each time</label>
+      <div class="fb fb-ok fb5-ok">&#10003; Correct! &ldquo;Eve&rdquo; is not in the list <code style="font-family:'Courier New',monospace;">["Alice","Bob","Cara","Dan"]</code>. The loop checks all 4 elements, none match, the loop ends, and the function reaches <code style="font-family:'Courier New',monospace;">return -1</code>. The value <strong>&minus;1</strong> is the standard sentinel that signals &ldquo;not found&rdquo;.</div>
+      <div class="fb fb-bad fb5-bad">&#10007; The function only returns an index when a <em>match is found</em>. Since &ldquo;Eve&rdquo; is not in the list at all, no index is ever returned &mdash; instead the function falls through to <code style="font-family:'Courier New',monospace;">return -1</code>. Returning 4 would require &ldquo;Eve&rdquo; to actually be in the list at position 4.</div>
+      <div class="fb fb-bad fb5-bad2">&#10007; The function explicitly ends with <code style="font-family:'Courier New',monospace;">return -1</code> &mdash; that means when the target is not found, it returns the integer <strong>&minus;1</strong>, not <code style="font-family:'Courier New',monospace;">None</code>. Python functions only return <code style="font-family:'Courier New',monospace;">None</code> if there is no <code style="font-family:'Courier New',monospace;">return</code> statement at all.</div>
+      <div class="fb fb-bad fb5-bad3">&#10007; The function returns the integer <code style="font-family:'Courier New',monospace;">-1</code>, not a boolean. The comparison <code style="font-family:'Courier New',monospace;">data[i] == target</code> is just the condition for the <code style="font-family:'Courier New',monospace;">if</code> statement &mdash; its result is never directly returned.</div>
+    </div>
+  </div>
+
+  <!-- Q6 FITG — spot + fix the bug -->
+  <div class="qcard" id="qcard6">
+    <div class="qlabel">&#9998; Question 6 of 10 &nbsp;&middot;&nbsp; Fill in the gap &mdash; debug</div>
+    <div class="qtext">The function below contains a bug. It always returns <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">-1</code> even when the target is in the list. Which line needs to change to fix it?</div>
+    <div class="code-block">
+      <code><span style="color:#cba6f7;">def</span> <span style="color:#89b4fa;">search</span><span style="color:#cdd6f4;">(data, target):</span>
+    <span style="color:#cba6f7;">for</span> <span style="color:#fab387;">i</span> <span style="color:#cba6f7;">in</span> <span style="color:#89b4fa;">range</span><span style="color:#cdd6f4;">(</span><span style="color:#89b4fa;">len</span><span style="color:#cdd6f4;">(data)):</span>
+        <span style="color:#cba6f7;">if</span> <span style="color:#cdd6f4;">data[i] == target:</span>
+            <span style="color:#ef476f;">return -1</span>   <span style="color:#6c7086;"># &lt;-- line A</span>
+    <span style="color:#cdd6f4;">return i</span>         <span style="color:#6c7086;"># &lt;-- line B</span></code>
+    </div>
+    <div class="qsub">Which fix correctly repairs the function?</div>
+    <input type="radio" id="q6_a" name="q6"><input type="radio" id="q6_b" name="q6"><input type="radio" id="q6_c" name="q6"><input type="radio" id="q6_d" name="q6">
+    <div class="qbox6">
+      <label for="q6_a" class="word-chip">Change line A to: return 0</label>
+      <label for="q6_b" class="word-chip">Change line B to: return -1</label>
+      <label for="q6_c" class="word-chip">Change line A to: return target</label>
+      <label for="q6_d" class="word-chip">Change line A to: return i &nbsp; AND &nbsp; line B to: return -1</label>
+      <div class="fb fb-ok fb6-ok">
+        &#10003; <strong>Correct!</strong> Both lines have the return values <em>swapped</em>. Line A (inside the <code style="font-family:'Courier New',monospace;">if</code>, when a match is found) should return <code style="font-family:'Courier New',monospace;">i</code> (the position). Line B (after the loop ends with no match) should return <code style="font-family:'Courier New',monospace;">-1</code>. The fixed version:
+        <div class="reveal-correct">
+          <div class="code-block" style="margin-top:10px;">
+            <code><span style="color:#cba6f7;">def</span> <span style="color:#89b4fa;">search</span><span style="color:#cdd6f4;">(data, target):</span>
+    <span style="color:#cba6f7;">for</span> <span style="color:#fab387;">i</span> <span style="color:#cba6f7;">in</span> <span style="color:#89b4fa;">range</span><span style="color:#cdd6f4;">(</span><span style="color:#89b4fa;">len</span><span style="color:#cdd6f4;">(data)):</span>
+        <span style="color:#cba6f7;">if</span> <span style="color:#cdd6f4;">data[i] == target:</span>
+            <span style="color:#a6e3a1;">return i</span>    <span style="color:#6c7086;"># position of match</span>
+    <span style="color:#a6e3a1;">return -1</span>        <span style="color:#6c7086;"># not found</span></code>
+          </div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb6-bad">&#10007; Returning 0 on a match would always return position 0, regardless of where the target actually is. The fix needs to return the <em>current position</em> <code style="font-family:'Courier New',monospace;">i</code> when a match is found, and <code style="font-family:'Courier New',monospace;">-1</code> when not found.</div>
+      <div class="fb fb-bad fb6-bad2">&#10007; That only fixes line B. Line A also has an error &mdash; it currently returns <code style="font-family:'Courier New',monospace;">-1</code> when a match <em>is</em> found. Both lines need fixing: Line A should be <code style="font-family:'Courier New',monospace;">return i</code> and Line B should be <code style="font-family:'Courier New',monospace;">return -1</code>.</div>
+      <div class="fb fb-bad fb6-bad3">&#10007; Returning the target <em>value</em> is not how a linear search is supposed to work &mdash; it should return the <em>position (index)</em> where the target was found. The caller already knows the value they searched for; they need to know <em>where</em> it is.</div>
+    </div>
+  </div>
+</div><!-- /section 2 -->
+
+
+<!-- ══════════════════════════════════════════════════════
+     SECTION 3 — WRITTEN ANALYSIS (~7 min)
+══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="sec-head">
+    <div class="sec-num">3</div>
+    <div class="sec-title">Written Analysis</div>
+    <div class="sec-badge">&#9679; ~7 minutes</div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">&#128221; How this section works</div>
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#0d47a1;margin:0;">Type your answer in each text box, then click <strong>Submit answer</strong>. A model answer will appear immediately so you can compare your response and self-assess. There are no wrong answers &mdash; your thinking is what matters.</p>
+  </div>
+
+  <!-- Q7 written — evaluate for a scenario -->
+  <div class="qcard" id="qcard7">
+    <div class="qlabel">&#9998; Question 7 of 10 &nbsp;&middot;&nbsp; Written answer</div>
+    <div class="qtext">A small library stores a list of <strong>12 book titles</strong> in the order they were added (unsorted). A librarian needs to search for a specific title occasionally &mdash; perhaps once a day. <strong>Explain whether a linear search is a suitable algorithm for this task. Give two reasons.</strong></div>
+    <textarea class="written-box" id="w7" placeholder="Write your answer here..."></textarea>
+    <button class="submit-btn" id="btn7" onclick="checkWritten(7)">&#10003; Submit answer</button>
+    <div class="fb" id="written7-res"></div>
+  </div>
+
+  <!-- Q8 written — explain what changes to the algorithm -->
+  <div class="qcard" id="qcard8">
+    <div class="qlabel">&#9998; Question 8 of 10 &nbsp;&middot;&nbsp; Written answer</div>
+    <div class="qtext">A developer modifies the linear search so that instead of returning <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">-1</code> when the target is not found, it returns <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">"Not found"</code> (a string). <strong>State one advantage and one disadvantage of this change.</strong></div>
+    <textarea class="written-box" id="w8" placeholder="Advantage: ...&#10;Disadvantage: ..."></textarea>
+    <button class="submit-btn" id="btn8" onclick="checkWritten(8)">&#10003; Submit answer</button>
+    <div class="fb" id="written8-res"></div>
+  </div>
+</div><!-- /section 3 -->
+
+
+<!-- ══════════════════════════════════════════════════════
+     SECTION 4 — APPLY & EXTEND (~7 min)
+══════════════════════════════════════════════════════ -->
+<div class="section" style="border-bottom:none;padding-bottom:0;">
+  <div class="sec-head">
+    <div class="sec-num">4</div>
+    <div class="sec-title">Apply &amp; Extend</div>
+    <div class="sec-badge">&#9679; ~7 minutes</div>
+  </div>
+
+  <!-- Q9 MCQ — comparing efficiency across list sizes -->
+  <div class="qcard" id="qcard9">
+    <div class="qlabel">&#10003; Question 9 of 10 &nbsp;&middot;&nbsp; Multiple choice</div>
+    <div class="qtext">List A has <strong>10 items</strong>. List B has <strong>1,000 items</strong>. Both lists are unsorted. A linear search is performed on each list, and in both cases the target is the <strong>last item</strong>. Which statement is correct?</div>
+    <input type="radio" id="q9_a" name="q9"><input type="radio" id="q9_b" name="q9"><input type="radio" id="q9_c" name="q9"><input type="radio" id="q9_d" name="q9">
+    <div class="qbox9">
+      <label for="q9_a" class="opt">The search on List A makes 10 comparisons and the search on List B makes 1,000 comparisons &mdash; each list requires checking every element to reach the last one</label>
+      <label for="q9_b" class="opt">Both searches make the same number of comparisons because linear search always takes the same amount of time regardless of list size</label>
+      <label for="q9_c" class="opt">The search on List B is faster because larger lists allow the algorithm to skip elements it has already checked</label>
+      <label for="q9_d" class="opt">The search on List A makes 5 comparisons and the search on List B makes 500 comparisons because the algorithm searches from both ends</label>
+      <div class="fb fb-ok fb9-ok">&#10003; Correct! When the target is the last item, a linear search must check every preceding element first &mdash; it has no way to skip ahead. So a 10-item list needs exactly 10 comparisons, and a 1,000-item list needs exactly 1,000. This is the <strong>worst case: O(n)</strong>. As the list grows, the work grows proportionally.</div>
+      <div class="fb fb-bad fb9-bad">&#10007; Linear search does <em>not</em> take the same time regardless of size &mdash; that would be O(1) (constant time). Linear search is O(n): the number of comparisons grows directly with the list size. A 1,000-item list requires 100 times more comparisons than a 10-item list in this worst case.</div>
+      <div class="fb fb-bad fb9-bad2">&#10007; Linear search does <em>not</em> skip elements &mdash; it checks each one individually in order from the start. There is no memory of &lsquo;already checked&rsquo; positions that speeds it up. The algorithm simply moves from index 0 to index n&minus;1 one step at a time.</div>
+      <div class="fb fb-bad fb9-bad3">&#10007; Linear search does <em>not</em> search from both ends &mdash; that would be a different algorithm entirely. It always starts at position 0 and moves forward one element at a time. Checking from both ends simultaneously would require a different approach.</div>
+    </div>
+  </div>
+
+  <!-- Q10 written — extend the algorithm -->
+  <div class="qcard" id="qcard10">
+    <div class="qlabel">&#9998; Question 10 of 10 &nbsp;&middot;&nbsp; Written answer &nbsp;&#11088; Challenge</div>
+    <div class="qtext">The standard linear search returns the index of the <strong>first</strong> occurrence of the target. A student wants to modify it so that it returns a <strong>list of all positions</strong> where the target appears (e.g. if 7 appears at positions 2 and 5, return <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">[2, 5]</code>). <strong>Describe the changes needed to the algorithm. You may use pseudocode or Python if you wish.</strong></div>
+    <textarea class="written-box" id="w10" placeholder="Describe your changes here..."></textarea>
+    <button class="submit-btn" id="btn10" onclick="checkWritten(10)">&#10003; Submit answer</button>
+    <div class="fb" id="written10-res"></div>
+  </div>
+</div><!-- /section 4 -->
+
+
+<!-- ═══ FINAL SCORE ═══ -->
+<div id="final-score" style="display:none;margin-top:40px;">
+  <div class="score-box">
+    <div style="font-family:'Lato',sans-serif;font-size:13pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Build Task Complete &#127881;</div>
+    <div style="font-family:'Lato',sans-serif;font-size:18pt;color:#333;margin-bottom:6px;">
+      Auto-marked score: <span class="score-num" id="score-num">0</span><span style="font-size:20pt;color:#555;"> / 7</span>
+    </div>
+    <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#555;margin-bottom:14px;">Questions 7, 8 and 10 are self-assessed written responses &mdash; compare your answers against the model answers shown above.</div>
+    <div id="score-bar-wrap" style="background:#e3f2fd;border-radius:20px;height:14px;overflow:hidden;margin-bottom:10px;"><div id="score-bar" style="background:#007BA6;height:14px;border-radius:20px;width:0%;transition:width .7s ease;"></div></div>
+    <div id="score-msg" style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#007BA6;"></div>
+  </div>
+  <div class="summary-strip">
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;font-style:italic;color:#00796B;line-height:1.6;margin:0;">Well done for completing the Build Task! Review any questions where you needed the model answer, then bring this to your next lesson ready to discuss.</p>
+  </div>
+</div>
+
+</div><!-- /inner -->
+</div><!-- /page -->
+
+<script>
+// ── Progress tracking ────────────────────────────────────────────────────
+var submitted = {};
+var autoScore = 0;
+var TOTAL = 10;
+var AUTO_TOTAL = 7; // Q3,4,5,6,9 = MCQ/interactive; Q1,2 also auto; Q7,8,10 written
+
+function markSubmitted(qNum, correct) {
+  if (submitted[qNum]) return;
+  submitted[qNum] = true;
+  if (correct && qNum !== 7 && qNum !== 8 && qNum !== 10) autoScore++;
+  updateProgress();
+  checkAllDone();
+}
+
+function updateProgress() {
+  var count = Object.keys(submitted).length;
+  var pct = Math.round(count / TOTAL * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = count + ' of ' + TOTAL + ' questions submitted';
+}
+
+function checkAllDone() {
+  if (Object.keys(submitted).length === TOTAL) {
+    var box = document.getElementById('final-score');
+    box.style.display = 'block';
+    document.getElementById('score-num').textContent = autoScore;
+    var pct = Math.round(autoScore / AUTO_TOTAL * 100);
+    setTimeout(function(){ document.getElementById('score-bar').style.width = pct + '%'; }, 100);
+    var msg = autoScore >= 6 ? '&#127881; Excellent work — strong understanding of linear search!' :
+              autoScore >= 4 ? '&#128077; Good effort — review any questions you found tricky.' :
+              '&#128218; Keep going — revisit the prelearning material and try again.';
+    document.getElementById('score-msg').innerHTML = msg;
+    box.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+// ── MCQ auto-mark (Q1, Q2, Q5, Q6, Q9) ─────────────────────────────────
+// These are handled by pure CSS engines above — we listen for change events
+['q1','q2','q5','q6','q9'].forEach(function(name) {
+  var num = parseInt(name.replace('q',''));
+  var correctMap = {1:'c', 2:'b', 5:'b', 6:'d', 9:'a'};
+  ['a','b','c','d'].forEach(function(letter) {
+    var el = document.getElementById(name+'_'+letter);
+    if (el) el.addEventListener('change', function() {
+      var correct = (letter === correctMap[num]);
+      markSubmitted(num, correct);
+    });
+  });
+});
+
+// ── Q3: Complete the trace table ─────────────────────────────────────────
+// List [20, 6, 14, 9, 30, 2], target = 9 → match at i=3
+// Expected:
+// i=0: match=False, action=continue
+// i=1: match=False, action=continue
+// i=2: match=False, action=continue
+// i=3: match=True,  action=return 3
+function norm(s){ return s.trim().toLowerCase().replace(/\s+/g,' '); }
+function checkTrace3() {
+  var answers = [
+    { m: norm(document.getElementById('t3_0m').value), a: norm(document.getElementById('t3_0a').value), correctM: 'false', correctA: ['continue','move on','no match','i = 1'] },
+    { m: norm(document.getElementById('t3_1m').value), a: norm(document.getElementById('t3_1a').value), correctM: 'false', correctA: ['continue','move on','no match','i = 2'] },
+    { m: norm(document.getElementById('t3_2m').value), a: norm(document.getElementById('t3_2a').value), correctM: 'false', correctA: ['continue','move on','no match','i = 3'] },
+    { m: norm(document.getElementById('t3_3m').value), a: norm(document.getElementById('t3_3a').value), correctM: 'true',  correctA: ['return 3','return i','found','return(3)','returns 3'] },
+  ];
+  var allCorrect = true;
+  var rowIds = [['t3_0m','t3_0a'],['t3_1m','t3_1a'],['t3_2m','t3_2a'],['t3_3m','t3_3a']];
+  answers.forEach(function(row, i) {
+    var mOk = (row.m === row.correctM);
+    var aOk = row.correctA.some(function(ca){ return row.a.includes(ca.toLowerCase()); });
+    document.getElementById(rowIds[i][0]).className = 'trace-input ' + (mOk ? 'correct' : 'wrong');
+    document.getElementById(rowIds[i][1]).className = 'trace-input ' + (aOk ? 'correct' : 'wrong');
+    document.getElementById(rowIds[i][0]).disabled = true;
+    document.getElementById(rowIds[i][1]).disabled = true;
+    if (!mOk || !aOk) allCorrect = false;
+  });
+  var res = document.getElementById('trace3-res');
+  res.style.display = 'block';
+  document.getElementById('btn3').disabled = true;
+  if (allCorrect) {
+    res.className = 'fb fb-ok';
+    res.innerHTML = '&#10003; <strong>All correct!</strong> The search checks i=0 (20&ne;9), i=1 (6&ne;9), i=2 (14&ne;9), then i=3 (9=9 &#10003;) and returns 3. Positions 4 and 5 are never checked because the algorithm stops as soon as it finds the target.';
+  } else {
+    res.className = 'fb fb-bad';
+    res.innerHTML = '&#10007; One or more cells are not quite right &mdash; check the ones highlighted in red. Remember: the <strong>Match</strong> column is True only when list[i] equals the target (9). The <strong>Action</strong> column should say "continue" for no-match rows and "return 3" for the matching row at i=3.';
+  }
+  markSubmitted(3, allCorrect);
+}
+
+// ── Generic drag engine ──────────────────────────────────────────────────
+var _drag = null;
+document.addEventListener('dragstart', function(e) {
+  if (e.target.classList.contains('drag-chip')) { _drag = e.target; e.dataTransfer.setData('text/plain', e.target.id); }
+});
+document.addEventListener('dragover', function(e) {
+  if (e.target.classList.contains('drop-zone') || e.target.classList.contains('drag-bank')) {
+    e.preventDefault();
+    if (e.target.classList.contains('drop-zone')) e.target.classList.add('drag-over');
+  }
+});
+document.addEventListener('dragleave', function(e) {
+  if (e.target.classList.contains('drop-zone')) e.target.classList.remove('drag-over');
+});
+document.addEventListener('drop', function(e) {
+  e.preventDefault();
+  var id = e.dataTransfer.getData('text/plain');
+  var chip = document.getElementById(id);
+  if (!chip) return;
+  var tgt = e.target;
+  if (tgt.classList.contains('drop-zone')) {
+    tgt.classList.remove('drag-over','correct','wrong');
+    var existing = tgt.querySelector('.drag-chip');
+    if (existing) { var ob = document.getElementById(existing.getAttribute('data-origin')||'bank4'); if(ob) ob.appendChild(existing); }
+    chip.setAttribute('data-origin', chip.parentNode.id||'');
+    chip.parentNode.removeChild(chip);
+    tgt.innerHTML = '';
+    tgt.appendChild(chip);
+  } else if (tgt.classList.contains('drag-bank') || tgt.classList.contains('drag-chip')) {
+    var bank = tgt.classList.contains('drag-bank') ? tgt : tgt.parentNode;
+    chip.parentNode.removeChild(chip);
+    bank.appendChild(chip);
+  }
+});
+
+// ── Q4: Fix the order ────────────────────────────────────────────────────
+// Correct order: dz4_1=for loop, dz4_2=if condition, dz4_3=return i
+function getChipText(zoneId) {
+  var z = document.getElementById(zoneId);
+  var c = z.querySelector('.drag-chip');
+  return c ? c.textContent.trim() : '';
+}
+function checkDrag4() {
+  var z1 = getChipText('dz4_1');
+  var z2 = getChipText('dz4_2');
+  var z3 = getChipText('dz4_3');
+  var ok = (z1 === 'for i in range(len(data)):') &&
+           (z2 === 'if data[i] == target:') &&
+           (z3 === 'return i');
+  var res = document.getElementById('drag4-res');
+  res.style.display = 'block';
+  document.getElementById('btn4').disabled = true;
+  if (ok) {
+    res.className = 'fb fb-ok';
+    res.innerHTML = '&#10003; <strong>Correct order!</strong> The loop (<code style="font-family:\'Courier New\',monospace;">for</code>) must come first, then the condition (<code style="font-family:\'Courier New\',monospace;">if</code>) inside the loop, then the successful <code style="font-family:\'Courier New\',monospace;">return i</code> inside the if. The <code style="font-family:\'Courier New\',monospace;">return -1</code> is already in place at the end &mdash; it is only reached once the whole loop completes without finding a match.';
+  } else {
+    var hints = [];
+    if (z1 !== 'for i in range(len(data)):') hints.push('Gap 1 should be the <code style="font-family:\'Courier New\',monospace;">for</code> loop');
+    if (z2 !== 'if data[i] == target:')      hints.push('Gap 2 should be the <code style="font-family:\'Courier New\',monospace;">if</code> condition');
+    if (z3 !== 'return i')                    hints.push('Gap 3 should be <code style="font-family:\'Courier New\',monospace;">return i</code> (when match found)');
+    res.className = 'fb fb-bad';
+    res.innerHTML = '&#10007; Not quite. ' + hints.join('; ') + '. Think about the structure: you need to loop through every item, then check each one against the target, then return the position when matched.';
+  }
+  markSubmitted(4, ok);
+}
+
+// ── Q7, Q8, Q10: Written answers ─────────────────────────────────────────
+var modelAnswers = {
+  7: {
+    title: 'Model answer &mdash; Q7',
+    text: '<strong>Yes, linear search is suitable here</strong> for two reasons:<br><br>' +
+          '<strong>Reason 1 &mdash; The data is unsorted:</strong> The books were added in the order they arrived, so the list is in no particular order. A linear search does not require sorted data, making it the only straightforward option without first sorting the list.<br><br>' +
+          '<strong>Reason 2 &mdash; The list is small:</strong> With only 12 books, a linear search needs at most 12 comparisons &mdash; this happens almost instantly. The inefficiency of O(n) only becomes a practical problem with very large datasets. For 12 items, the extra complexity of a binary search would not be justified.'
+  },
+  8: {
+    title: 'Model answer &mdash; Q8',
+    text: '<strong>Advantage:</strong> The string <code style="font-family:\'Courier New\',monospace;">"Not found"</code> is more human-readable and immediately meaningful to a user or developer reading the output. It removes any risk of confusing the sentinel value &minus;1 with a valid index (though &minus;1 cannot actually be a valid list index in this context).<br><br>' +
+          '<strong>Disadvantage:</strong> The function now returns two different data types &mdash; an integer when found and a string when not. This makes the return value harder to use in other code: any calling code would need to check <code style="font-family:\'Courier New\',monospace;">if result == "Not found"</code> rather than the simpler <code style="font-family:\'Courier New\',monospace;">if result == -1</code>, and if the result is used in arithmetic (e.g. to index into another list), mixing types could cause a runtime error.'
+  },
+  10: {
+    title: 'Model answer &mdash; Q10 (Challenge)',
+    text: 'Three changes are needed:<br><br>' +
+          '<strong>1. Create an empty results list</strong> before the loop: <code style="font-family:\'Courier New\',monospace;">positions = []</code><br><br>' +
+          '<strong>2. Append instead of returning immediately:</strong> When a match is found, instead of <code style="font-family:\'Courier New\',monospace;">return i</code>, use <code style="font-family:\'Courier New\',monospace;">positions.append(i)</code> so the loop continues checking all remaining elements.<br><br>' +
+          '<strong>3. Return the list after the loop:</strong> Replace <code style="font-family:\'Courier New\',monospace;">return -1</code> with <code style="font-family:\'Courier New\',monospace;">return positions</code>. If no match was found, this returns an empty list <code style="font-family:\'Courier New\',monospace;">[]</code> instead of &minus;1.<br><br>' +
+          '<pre style="background:#1e1e2e;border-radius:6px;padding:12px 16px;overflow-x:auto;font-family:\'Courier New\',monospace;font-size:12pt;color:#cdd6f4;white-space:pre;">def search_all(data, target):\n    positions = []\n    for i in range(len(data)):\n        if data[i] == target:\n            positions.append(i)\n    return positions</pre>'
+  }
+};
+
+function checkWritten(n) {
+  var ta = document.getElementById('w' + n);
+  var btn = document.getElementById('btn' + n);
+  var res = document.getElementById('written' + n + '-res');
+  if (ta.value.trim().length < 5) {
+    res.style.display = 'block';
+    res.className = 'fb fb-bad';
+    res.innerHTML = '&#10007; Please write an answer before submitting.';
+    return;
+  }
+  ta.className = 'written-box submitted';
+  ta.disabled = true;
+  btn.disabled = true;
+  var ma = modelAnswers[n];
+  res.style.display = 'block';
+  res.className = 'fb fb-ok';
+  res.innerHTML = '<strong>' + ma.title + '</strong><br><br>' + ma.text +
+    '<br><br><strong style="color:#1b5e20;">Self-assess:</strong> Did your answer cover the key points above? If you missed something, note it down to review.';
+  markSubmitted(n, true); // written Qs counted as submitted (self-assessed)
+}
+</script>
+</body>
+</html>
